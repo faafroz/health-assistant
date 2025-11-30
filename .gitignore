@@ -1,0 +1,26 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Models & large files
+models/
+*.pt
+*.bin
+*.dylib
+*.zip
+
+# Audio files
+*.mp3
+*.wav
+*.m4a
+*.ogg
+
+# Databases (local only)
+data/*.db
+
+# MacOS junk
+.DS_Store
