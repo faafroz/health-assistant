@@ -1,0 +1,101 @@
+responses:
+
+  - intent: "fever"
+    keywords: ["fever", "high temperature", "बुखार", "发烧"]
+    answer: "Drink plenty of fluids, rest, and monitor your temperature. Seek medical help if it exceeds 103°F or lasts more than 3 days."
+    disclaimer: "WHO self-care guidance."
+
+  - intent: "cold"
+    keywords: ["cold", "runny nose", "sneezing", "जुकाम", "感冒"]
+    answer: "Rest, stay hydrated, and use saline nasal sprays for congestion."
+    disclaimer: "General advice."
+
+  - intent: "flu"
+    keywords: ["flu", "influenza", "body aches", "फ्लू", "流感"]
+    answer: "Rest, hydrate, and consider fever reducers. Seek care if symptoms worsen."
+    disclaimer: "CDC influenza guidance."
+
+  - intent: "cough"
+    keywords: ["cough", "dry cough", "wet cough", "खांसी", "咳嗽"]
+    answer: "Use warm fluids or honey (over age 1). Seek help if cough lasts more than 3 weeks."
+    disclaimer: "General respiratory advice."
+
+  - intent: "sore_throat"
+    keywords: ["sore throat", "throat pain", "गला दर्द", "喉咙痛"]
+    answer: "Drink warm fluids and use salt water gargles. Seek care if severe."
+    disclaimer: "WHO throat care guidance."
+
+  - intent: "headache"
+    keywords: ["headache", "head pain", "सिरदर्द", "头疼"]
+    answer: "Rest in a quiet room and drink water. Mild pain relievers may help."
+    disclaimer: "General guidance."
+
+  - intent: "stomach_pain"
+    keywords: ["stomach pain", "belly pain", "पेट दर्द", "肚子痛"]
+    answer: "Eat light meals, stay hydrated, and rest. Seek care if severe or persistent."
+    disclaimer: "General digestive care."
+
+  - intent: "diarrhea"
+    keywords: ["diarrhea", "loose stool", "दस्त", "腹泻"]
+    answer: "Drink ORS or clear fluids to avoid dehydration. Seek care if lasting more than 2 days."
+    disclaimer: "WHO ORS guidance."
+
+  - intent: "vomiting"
+    keywords: ["vomiting", "throwing up", "उल्टी", "呕吐"]
+    answer: "Take small sips of water or ORS. Seek care if persistent or bloody."
+    disclaimer: "General hydration guidance."
+
+  - intent: "constipation"
+    keywords: ["constipation", "hard stool", "कब्ज", "便秘"]
+    answer: "Increase fiber and water intake and stay active."
+    disclaimer: "General digestive guidance."
+
+  - intent: "skin_rash"
+    keywords: ["rash", "skin rash", "itchy skin", "चर्म रोग", "皮疹"]
+    answer: "Keep the area clean and avoid scratching. Seek care if it worsens."
+    disclaimer: "General dermatology guidance."
+
+  - intent: "burn"
+    keywords: ["burn", "scald", "जल गया", "烫伤"]
+    answer: "Cool the burn under running water for 20 minutes and cover with clean dressing."
+    disclaimer: "WHO burn first aid."
+
+  - intent: "cut"
+    keywords: ["cut", "wound", "minor cut", "कट", "割伤"]
+    answer: "Clean with water, apply antiseptic, and bandage."
+    disclaimer: "General wound care."
+
+  - intent: "sprain"
+    keywords: ["sprain", "twisted ankle", "मोड़ आना", "扭伤"]
+    answer: "Use RICE: rest, ice, compression, elevation."
+    disclaimer: "General musculoskeletal advice."
+
+  - intent: "ear_pain"
+    keywords: ["ear pain", "earache", "कान दर्द", "耳痛"]
+    answer: "Avoid inserting objects; use warm compress for relief."
+    disclaimer: "General ear care advice."
+
+  - intent: "eye_infection"
+    keywords: ["eye infection", "pink eye", "आँख संक्रमण", "眼部感染"]
+    answer: "Avoid rubbing eyes and keep them clean. Seek care if discharge increases."
+    disclaimer: "General ophthalmic guidance."
+
+  - intent: "back_pain"
+    keywords: ["back pain", "backache", "पीठ दर्द", "背痛"]
+    answer: "Use light stretching, gentle heat, and avoid heavy lifting."
+    disclaimer: "General musculoskeletal guidance."
+
+  - intent: "joint_pain"
+    keywords: ["joint pain", "knee pain", "जोड़ दर्द", "关节痛"]
+    answer: "Rest, apply warm/cold compress, and consider mild pain relievers."
+    disclaimer: "General joint care."
+
+  - intent: "insomnia"
+    keywords: ["insomnia", "cannot sleep", "नींद नहीं आना", "失眠"]
+    answer: "Maintain a sleep routine and avoid screens before bed."
+    disclaimer: "General sleep hygiene guidance."
+
+  - intent: "anxiety"
+    keywords: ["anxiety", "panic", "चिंता", "焦虑"]
+    answer: "Practice deep breathing and grounding techniques. Seek help if persistent."
+    disclaimer: "General mental wellness guidance."

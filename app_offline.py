@@ -1,6 +1,8 @@
 import streamlit as st
 import sqlite3
-from translator import LANG_CODES   # only need language list, NOT OfflineTranslator
+from translator import LANG_CODES   # only need language list
+from transformers import MarianMTModel, MarianTokenizer
+import torch
 
 # ------------------------------------------------------------
 # PAGE CONFIG
@@ -46,7 +48,7 @@ st.markdown("""
 💻 Local Language Health Info Assistant (Offline)
 </h1>
 <p style="text-align:center; font-size:18px; color:#aaa;">
-Offline (English-only logic) · Keyword Intent Matching (Text Output)
+Offline · MarianMT Translation · Keyword Intent Matching (Text Output)
 </p>
 """, unsafe_allow_html=True)
 
@@ -132,6 +134,58 @@ def match_intents(user_input_en: str):
 
     return [best]
 
+
+# ---------------------- MARIANMT TRANSLATION -----------------------
+
+@st.cache_resource(show_spinner=False)
+def load_marian(model_name: str):
+    """
+    Cache MarianMT model + tokenizer so they are loaded once.
+    """
+    tokenizer = MarianTokenizer.from_pretrained(model_name)
+    model = MarianMTModel.from_pretrained(model_name)
+    return tokenizer, model
+
+
+def marian_translate(text: str, src_lang: str, tgt_lang: str) -> str:
+    """
+    Offline translate using MarianMT (Helsinki-NLP).
+    We build model name as opus-mt-SRC-TGT based on LANG_CODES values.
+    If anything fails, we fall back to original English text.
+    """
+    if not text or src_lang == tgt_lang:
+        return text
+
+    src_code = LANG_CODES.get(src_lang, "en")
+    tgt_code = LANG_CODES.get(tgt_lang, "en")
+
+    # If still same, nothing to do
+    if src_code == tgt_code:
+        return text
+
+    model_name = f"Helsinki-NLP/opus-mt-{src_code}-{tgt_code}"
+
+    try:
+        tokenizer, model = load_marian(model_name)
+    except Exception:
+        # Model not available / not downloaded → fallback
+        return text
+
+    try:
+        batch = tokenizer([text], return_tensors="pt", padding=True, truncation=True)
+        with torch.no_grad():
+            generated = model.generate(
+                **batch,
+                max_length=256,
+                num_beams=4,
+                early_stopping=True
+            )
+        out = tokenizer.batch_decode(generated, skip_special_tokens=True)
+        return out[0] if out else text
+    except Exception:
+        return text
+
+
 # ------------------------------------------------------------
 # INPUT SECTION
 # ------------------------------------------------------------
@@ -144,18 +198,18 @@ input_lang = st.selectbox("Input language:", list(LANG_CODES.keys()), index=0)
 output_lang = st.selectbox("Response language:", list(LANG_CODES.keys()), index=0)
 
 # ------------------------------------------------------------
-# OFFLINE LANGUAGE LIMITATION (HONEST & SIMPLE)
+# OFFLINE LANGUAGE HANDLING (HONEST & SIMPLE)
 # ------------------------------------------------------------
 if input_lang != "English":
-    st.warning(
-        "⚠️ Offline mode currently understands questions in English only. "
-        "Please type your question in English. Your input will be processed as English text."
+    st.info(
+        f"Your question will be translated offline from {input_lang} → English "
+        "using MarianMT before matching the health intent."
     )
 
 if output_lang != "English":
-    st.warning(
-        "⚠️ Offline mode currently generates responses in English only. "
-        "The answer below will be shown in English."
+    st.info(
+        f"The selected answer will be translated offline from English → {output_lang} "
+        "using MarianMT. If translation fails, you'll see the English answer."
     )
 
 # Effective logic language is always English in offline mode
@@ -168,18 +222,29 @@ effective_output_lang = "English"
 if user_question:
 
     st.info(
-        f"💬 Selected: Input = {input_lang}, Output = {output_lang} "
-        "(offline processing runs in English)."
+        f"💬 Pipeline: Input = {input_lang} → English (intent match) → Output = {output_lang}."
     )
 
-    # We assume the user types in English for offline mode
-    user_input_en = user_question
+    # 1️⃣ Translate user question to English for intent matching (if needed)
+    if input_lang == "English":
+        user_input_en = user_question
+    else:
+        user_input_en = marian_translate(user_question, input_lang, "English")
 
+    # 2️⃣ Keyword-based intent matching in English
     intents = match_intents(user_input_en)
 
+    # 3️⃣ For each intent, translate answer/disclaimer to requested output language
     for r in intents:
-        ans_out = r["answer"]        # already English
-        disc_out = r["disclaimer"]   # already English
+        answer_en = r["answer"]        # stored in DB as English
+        disclaimer_en = r["disclaimer"]
+
+        if output_lang == "English":
+            ans_out = answer_en
+            disc_out = disclaimer_en
+        else:
+            ans_out = marian_translate(answer_en, "English", output_lang)
+            disc_out = marian_translate(disclaimer_en, "English", output_lang)
 
         st.markdown(f"""
         <div class="response-card">
@@ -192,7 +257,7 @@ if user_question:
 # ------------------------------------------------------------
 # FOOTER
 # ------------------------------------------------------------
-st.caption("Offline mode · English-only logic · Local Keyword Intent Matcher (Text Only)")
+st.caption("Offline mode · MarianMT translation · English keyword intent matching")
 
 st.markdown("""
 <hr>
